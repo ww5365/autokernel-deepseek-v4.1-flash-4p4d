@@ -1,0 +1,1187 @@
+{
+  "schema_version": 1,
+  "cursor": {
+    "subagentId": "bc-653f1096-acf9-53a7-812f-4b12739606bc"
+  },
+  "checked_at": "2026-12-25",
+  "scope": "内网技术分析。公开归档聚合数据复算与静态源码核对，未运行加速卡推理。性能数据由 AutoKernel 报告，不是 DeepSeek 官方服务或 vLLM Ascend 跑分。",
+  "repositories": [
+    {
+      "url": "https://github.com/ww5365/autokernel-deepseek-v4.1-flash-4p4d",
+      "branch": "br01",
+      "commit": "675cb8b3365547bd6074a5535999d2cc8f9b2271",
+      "committed_at": "2026-12-25T11:45:57+08:00",
+      "parent": "4aaa869f6602bab0a4d872414565f67b68a03255",
+      "delta": "仅新增 weixin/ 9 个文件；性能归档和引擎未变。weixin/README.md 列出的 firsthand、verification.md、_raw 未随此提交提供。"
+    },
+    {
+      "url": "https://github.com/ww5365/vllm-ascend",
+      "branch": "br01",
+      "commit": "73f01e89d0090b2c8adddd582553a789e276ac83",
+      "committed_at": "2026-12-21T18:41:24+08:00",
+      "upstream_vllm_commit": "99330f377dc502ffdfeec5a9912aa884f61cf871",
+      "pin": ".github/vllm-main-verified.commit"
+    }
+  ],
+  "original": {
+    "title": "超越DeepInfer！生产实测吞吐提升26.2%，智子芯元开源DeepSeek × 昇腾950DT推理方案",
+    "account": "机器之心",
+    "published_at": "2026-12-23T12:10:14+08:00",
+    "url": "https://mp.weixin.qq.com/s/wTEkWPO9D_7ivrjDKQ-Utw",
+    "mirror": "https://www.jiqizhixin.com/articles/2026-12-23-8",
+    "cited_repo": "https://github.com/autokernel-sz/autokernel-deepseek-v4.1-flash-4p4d",
+    "article_has_gif": false,
+    "article_has_formula": false,
+    "article_has_code_block": false,
+    "article_has_html_table": false
+  },
+  "source_checks": [
+    {
+      "url": "https://mp.weixin.qq.com/s/wTEkWPO9D_7ivrjDKQ-Utw",
+      "check": "读取微信公众号原文，对照 weixin/article.md。时间据 weixin/source.json；镜像只作出处索引。未署个人名。图 2 表格为离线副本转录，核对原图。"
+    },
+    {
+      "url": "https://github.com/autokernel-sz/autokernel-deepseek-v4.1-flash-4p4d/blob/main/README.md",
+      "check": "读取发布仓 README，确认 4P+4D、基线与表中主要数字。归档复算以固定 fork 提交为准。"
+    },
+    {
+      "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017/raw/main/config.json",
+      "check": "text_config：40 层，KV 源 [2,8,14,20]，候选源 20，滑窗 128，Engram [1,14]，DSpark 目标 [37,38,39]；这是 1017，不把 1214 当成相同权重。"
+    },
+    {
+      "url": "https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1017/raw/main/README.md",
+      "check": "读取模型卡，核对 1017 型号和多模态属性。"
+    },
+    {
+      "url": "https://github.com/deepseek-ai/DeepInfer/blob/68f0edbe/README.md",
+      "check": "读取指定提交。公开版定位离线，已有 SWA bounded replay、DSpark 和异步调度；不能推导 Pro 兼容拖慢 Flash。"
+    },
+    {
+      "url": "https://github.com/deepseek-ai/DeepInfer/blob/cdd32f0/README.md",
+      "check": "读取指定提交。公开版定位离线，已有 SWA bounded replay、DSpark 和异步调度；不能推导 Pro 兼容拖慢 Flash。"
+    },
+    {
+      "url": "https://github.com/deepseek-ai/DeepInfer/blob/68f0edbe/doc/inference_deployment_qa.md",
+      "check": "生产为 E/P/D、独立缓存存储和分阶段负载均衡，非本例混部。该版 NPU Engram 常驻设备。"
+    },
+    {
+      "url": "https://github.com/vllm-project/vllm/blob/99330f377dc502ffdfeec5a9912aa884f61cf871/vllm/distributed/kv_transfer/kv_connector/v1/base.py",
+      "check": "检查匹配、分配、元数据、异步收发、结束和延迟回收接口。"
+    },
+    {
+      "url": "https://github.com/vllm-project/vllm/blob/99330f377dc502ffdfeec5a9912aa884f61cf871/vllm/v1/core/sched/scheduler.py",
+      "check": "检查调度、WAITING_FOR_REMOTE_KVS 与请求释放路径。"
+    },
+    {
+      "url": "https://github.com/deepseek-ai/DeepInfer/blob/68f0edbe/deepinfer/model_executor/models/v4_modules/v41f_projections.py",
+      "check": "原始昇腾路径假设 32 AI Core，QKV 融合要求 q_a_norm.out_scale == 2.0。"
+    }
+  ],
+  "evidence": {
+    "https://github.com/ww5365/autokernel-deepseek-v4.1-flash-4p4d": {
+      "permalink_prefix": "https://github.com/ww5365/autokernel-deepseek-v4.1-flash-4p4d/blob/675cb8b3365547bd6074a5535999d2cc8f9b2271/",
+      "files": {
+        "README.md": "dbbd55f105b4a233576657e516560e66a2897b53b6e3721402ada2c839c239b9",
+        "README.zh-CN.md": "b23c057cb236613ef35b82ff549bce56b63902d6eb4f0dd48db71aebed3336f8",
+        "NOTICE": "3d997756d08726f375e5eade9ccd5900653aac06ed923775501743978793cb12",
+        "weixin/article.md": "a212e33b908d0226e72f6980a107ced5b5201123740aebb0cfd2e11db2b94c9b",
+        "weixin/source.json": "8c0359dff016019491c97530d05833df56908a0dba3dc53d545785f3aa93c05d",
+        "dt950/README.md": "aacd93958b5c9cc7f805802a80666ff82399521fe02735f05c6b083a41021884",
+        "b200/README.md": "5046ca0c09f9fc46ce0bb38b8d772768a07e5dbfe95a32293001c0949aef6cc5",
+        "dt950/docs/HARDWARE.md": "e6c12888622b894343d49188f9407bbb0434b8363095478ed280d1c8dfdc4d2a",
+        "b200/docs/HARDWARE.md": "33b7c9b70f0e07a3dc5e53f15a080ffa04fe69bac3faf93d4b805b8a5dd8ed28",
+        "dt950/patches/official_baseline.patch": "c29a0c03c0e63e332caecef5f79a33585cf7fb89d725050875db6a9d2e66b937",
+        "dt950/benchmarks/_dt950_worker.py": "940ecc99ca974484301e60dc5d057692feda620967127e921ff1e7589eff2883",
+        "dt950/benchmarks/run_dt950_bench.py": "b102cf08ff18d7323cf734bd6c536aad417257c2adb84cbc5fb276af6b9a3db3",
+        "dt950/deepinfer/model_executor/models/deepseek.py": "a945bc27a6da8944766940631d74161df878d6ae613df8d7cf86e9a2bd4f37a3",
+        "dt950/deepinfer/disagg/adaptive_scheduler.py": "b46dfaf14744d69e2279a6966d48b17ab580a9193ec8212e8692b6eee928a20e",
+        "dt950/deepinfer/disagg/hccl_bridge.py": "a155d172cada3aeee8d85b690309e4b09c201d4298da9f078ecf39f30e1a7faa",
+        "dt950/deepinfer/model_executor/models/v4_modules/engram.py": "5d5ec24faa8fac81a7fd0cebd65f33533a66d8e5b776d63f3972b38365fbaf61",
+        "dt950/deepinfer/model_executor/models/v4_modules/v41f_projections.py": "dcf3c309e2cf7528c919d9627808a716cb1539d7a338500f7e25ebed084d2df8",
+        "dt950/deepinfer/model_executor/models/mtp/treespark.py": "cfdaa57163eb77f4487d7fd8f9460849bb45dfb74812c06b7111202143d608b2",
+        "dt950/benchmarks/microbench_28c_qkv_lora.py": "a5ad540be5d9d32d395caa30fbc918f0b0678a78d095828fc64fd15d877f827b",
+        "dt950/examples/yoco/README.md": "ac84c1fdf99a75ef04db3184b8c81d0774f377152abf9ce32a40145e2f4c8d79",
+        "b200/deepinfer/disagg/adaptive_scheduler.py": "ff6c9d1c5b94fbcae9f4c00279b86f4e5f69a727f8e7c659978f69f34d955a22",
+        "b200/deepinfer/disagg/nvlink_ipc_bridge.py": "fb5b313e6c352103275661394d5c992594f5beb9e83e52953763752f416b9a55",
+        "b200/deepinfer/disagg/nvlink_engram.py": "46c611914291f407b1794c5952e387e69ec64c81764519460a16c5ce0e0790a7"
+      }
+    },
+    "https://github.com/ww5365/vllm-ascend": {
+      "permalink_prefix": "https://github.com/ww5365/vllm-ascend/blob/73f01e89d0090b2c8adddd582553a789e276ac83/",
+      "files": {
+        "README.md": "5d50f78e604d0f073fbd1010c4f7a5ab5308192ca29c6781e321f175ebafd1ab",
+        ".github/vllm-main-verified.commit": "af8325938dcc3efe9d83273cd6de97bc7fe7d8a9264760cb2d955b530567371f",
+        "docs/source/tutorials/models/DeepSeek-V4.1-Flash.md": "7ab74b9861780273c39f6c6bf215cffc794886de344410910978a4e5789fee12",
+        "docs/source/developer_guide/deepseek_v41_qli_candidate.md": "564a53593b9fa1d920fd1108625705d7f7b9079a1c284f9bed94ec6e753cb89a",
+        "vllm_ascend/models/deepseek_v41/model.py": "a0f4eb9f8474074e8bf248a1d009df93d3ebd081996fa6bea57c3fdf4c2993c6",
+        "vllm_ascend/models/deepseek_v41/decoder_replay_layers.py": "da5d63db9e92d1773ed8d9f4b67c7ae579b11a815e12127ff11dc272accd5fcc",
+        "vllm_ascend/models/deepseek_v41/decoder_replay_state.py": "cd9eea6ddad9b3fb8c2a04f83ce7f2fbd6beed41c76d7e61f302511b0ef3166c",
+        "vllm_ascend/models/deepseek_v41/input_projections.py": "6230ebd7404124134269c040291109eb777b4c83a78734cf3420b4ff6286f8c7",
+        "vllm_ascend/models/deepseek_v41/engram/edp_buffer.py": "62a571d86520ea7b212fa02831bee4fa6bf3bdf1b58041d8642af8131357b54c",
+        "vllm_ascend/attention/dsa_v41.py": "5b2779bbf575b633b7fca1a725ed70c2c1d990cd17dd0609662516cca0c0a936",
+        "vllm_ascend/distributed/kv_transfer/kv_p2p/mooncake/connector.py": "55a4ec192c13d9af6b5867407ed0bb2df5bf6125a3f0b3b771ae111033cfa36e"
+      }
+    }
+  },
+  "images": [
+    {
+      "file": "images/4p4d.svg",
+      "caption": "仓库架构图：单机 4P+4D，切分点在 YoCo layer 20",
+      "width": 960,
+      "height": 148,
+      "bytes": 2116,
+      "format": "svg",
+      "source": "https://github.com/autokernel-sz/autokernel-deepseek-v4.1-flash-4p4d/blob/main/docs/4p4d.svg",
+      "sha256": "a4556870321804df11c6f3f095126cadaf4fad9f324ae30161826ab305cf1b9f",
+      "purpose": "图 1：层 20 的职责与流向",
+      "source_path": "weixin/images/4p4d.svg",
+      "origin": "https://github.com/autokernel-sz/autokernel-deepseek-v4.1-flash-4p4d/blob/main/docs/4p4d.svg",
+      "source_url": "https://github.com/ww5365/autokernel-deepseek-v4.1-flash-4p4d/blob/675cb8b3365547bd6074a5535999d2cc8f9b2271/weixin/images/4p4d.svg",
+      "article_caption": "图 1　单机交接路径：P 写完边界层的全长 KV，D 接手尾段，再用完整模型生成。层号从 0 开始。"
+    },
+    {
+      "file": "images/fig03.png",
+      "caption": "SLO 达标率曲线",
+      "width": 1467,
+      "height": 888,
+      "bytes": 146487,
+      "format": "png",
+      "sha256": "f88a440dc7825db26f100cd94cf11dc3cfa7b97cee44b40d86a0c5b3423d94d6",
+      "purpose": "图 2：达标率曲线，补充 16/20 QPS 反例",
+      "source_path": "weixin/images/fig03.png",
+      "origin": "https://mp.weixin.qq.com/s/wTEkWPO9D_7ivrjDKQ-Utw",
+      "source_url": "https://github.com/ww5365/autokernel-deepseek-v4.1-flash-4p4d/blob/675cb8b3365547bd6074a5535999d2cc8f9b2271/weixin/images/fig03.png",
+      "article_caption": "图 2　计划到达率与达标率。虚线是 90% 门槛，10 QPS 处标注的差值应读作百分点。"
+    },
+    {
+      "file": "images/fig04.png",
+      "caption": "有效达标吞吐",
+      "width": 1720,
+      "height": 1040,
+      "bytes": 129344,
+      "format": "png",
+      "sha256": "b3f87def6069a0a54894905655f92ce5a423353d0df246398d77ecf38efea2e0",
+      "purpose": "图 3：分离最高合规档和全档峰值",
+      "source_path": "weixin/images/fig04.png",
+      "origin": "https://mp.weixin.qq.com/s/wTEkWPO9D_7ivrjDKQ-Utw",
+      "source_url": "https://github.com/ww5365/autokernel-deepseek-v4.1-flash-4p4d/blob/675cb8b3365547bd6074a5535999d2cc8f9b2271/weixin/images/fig04.png",
+      "article_caption": "图 3　有效吞吐曲线。混部在 10 QPS 达到 5.88 请求/s，但只有 60.9% 的请求达标。"
+    },
+    {
+      "file": "images/fig02.png",
+      "caption": "昇腾 950DT 推理性能对比",
+      "width": 1680,
+      "height": 1720,
+      "bytes": 1295633,
+      "format": "png",
+      "sha256": "e446dfaccfd605be3159aededfae7cf4d2753220d04bb44402a2e4ab58867a15",
+      "purpose": "图 4：原始测试口径与三类比较，数字以聚合表复核",
+      "source_path": "weixin/images/fig02.png",
+      "origin": "https://mp.weixin.qq.com/s/wTEkWPO9D_7ivrjDKQ-Utw",
+      "source_url": "https://github.com/ww5365/autokernel-deepseek-v4.1-flash-4p4d/blob/675cb8b3365547bd6074a5535999d2cc8f9b2271/weixin/images/fig02.png",
+      "article_caption": "图 4　950DT 测试原表。上部是跨档比较，中部是离线闭环，下部才是相同到达率的在线对照。"
+    },
+    {
+      "file": "images/fig05.png",
+      "caption": "同一台 B200 服务器，四项指标均领先 DeepInfer",
+      "width": 2048,
+      "height": 963,
+      "bytes": 574399,
+      "format": "png",
+      "sha256": "6df1b5cfa7677ec02e2ee09d47ef44e393cd8f25cba945fa5b8f50f40c728c1d",
+      "purpose": "图 5：B200 四项相对指数，补充绝对值和采样上限",
+      "source_path": "weixin/images/fig05.png",
+      "origin": "https://mp.weixin.qq.com/s/wTEkWPO9D_7ivrjDKQ-Utw",
+      "source_url": "https://github.com/ww5365/autokernel-deepseek-v4.1-flash-4p4d/blob/675cb8b3365547bd6074a5535999d2cc8f9b2271/weixin/images/fig05.png",
+      "article_caption": "图 5　B200 相对指数，调优混部基线为 100。四行对应不同筛选规则，不能把最高到达率与峰值有效吞吐配成同一档。"
+    }
+  ],
+  "excluded_images": [
+    {
+      "caption": "同一台昇腾 950DT，四项指标均领先 DeepInfer",
+      "width": 1280,
+      "height": 602,
+      "bytes": 270148,
+      "format": "png",
+      "sha256": "b8309378ab4304be5971d0d15caa49e5b0cded2aedff84ddc97625880f2e8bce",
+      "purpose": "与图 2 原表重复，且未显示各自不同到达率和插值细节。",
+      "source_path": "weixin/images/fig01.png",
+      "origin": "https://mp.weixin.qq.com/s/wTEkWPO9D_7ivrjDKQ-Utw",
+      "source_url": "https://github.com/ww5365/autokernel-deepseek-v4.1-flash-4p4d/blob/675cb8b3365547bd6074a5535999d2cc8f9b2271/weixin/images/fig01.png"
+    }
+  ],
+  "selection": "原图只复制不转码，图序按本文重排；未使用宣传口号、经营数字、产品推广、方法归因和缺少对照的因果结论。两快照无 GIF；AutoKernel 5 PNG + 1 SVG（另一份同字节），未合成动图。Ascend 通用 EPD/DP 图片非该单机架构，未混用。图片归原出处权利人，非对转载许可的判定。",
+  "limitations": [
+    "未提供原始工作负载、逐请求时序/生成记录或多次重复，无法独立重建分位数、质量和置信区间；镜像仍需八卡验收。图 2 预热 32 条/档、命中 0% 是原文描述，代码有隔离前缀和预热，不据此认定实测每档独立预热或真实线上零命中。",
+    "排队 P90 降 84% 缺同定义对照；TTFT 包含其他时间，不能代替排队。约 7 ms 旧交接值无法与归档 4K 基线对应。",
+    "950DT 在 10 QPS 下 4P+4D max_stream_gap_ms 为 58.2263、p95_itl_p90_ms 为 86.7823，若属同一口径并不自洽。未采用前者作最大单请求间隔；按归档 strict、itl_miss 等汇总计数复算。",
+    "B200 贪心首 token 和前四 token 一致率来自平台 README，非独立验证。未把其微基准等价结果外推到模型。B200 离线双方扫描上限不同；最高已测点不是理论最大并发。",
+    "A3/A5 排序为混合长短输入场景的工程假设，无 vllm-ascend 实测。保留原有执行路径作回退。"
+  ],
+  "archive_sha256": {
+    "dt950/results/microbenchmarks/lingqu_p2p_handoff.json": "06b97cda7fc8e685aa64017ff661d7f8417171a3892aa20c222fa2fb2bd9dd26",
+    "dt950/results/microbenchmarks/tiered_engram_ub_embed.json": "bdbf1b57568ba2cd0a13a001a26d7b017ba6a05fd081ea6adf79646c88f19889",
+    "dt950/results/microbenchmarks/v41f_qkv_lora_28c.json": "767f9ba12c39a450610a5cc150f6bae0d8f49f1684dcb523c54fe8e168315f41",
+    "dt950/results/offline/disagg_4p4d_offline.json": "d21e1d01b64b75683b11b110c9b8ba0d1cbdc41a9a469e4126fbfcac42c2983d",
+    "dt950/results/offline/official_baseline_offline.json": "fb46410eac0031941d07c84d815364ce554b8a284b7dabde27761885872de410",
+    "dt950/results/offline/offline.csv": "d3052793e8f4eaf8ded937fde4152a7b937701f7d2f85e76c0f75c5b5bcdc58f",
+    "dt950/results/offline/summary.json": "acdc7d693348a4fd9a451a0d7aa3a8522eab934dc72cad1152b43114ad6f3496",
+    "dt950/results/online/disagg_4p4d_online.json": "4ec23978e4b3ffdacf92a7e1a8929335d1adb6a869238fc38e23c9dc2523233a",
+    "dt950/results/online/official_baseline_online.json": "9c7ff3f65888cbeb0c24409b6477625579cbf61873ffc0387fc8a031d37be528",
+    "dt950/results/online/online.csv": "df7ab20e07097111b92dedb532ce99567ce09d2989b70e27841d140ee2237f6f",
+    "dt950/results/online/summary.json": "cb3783d0e24966646c1250cbd9d20934d4e0b11f9d9ed4a7c886017b61eb963d",
+    "b200/results/audit/audit_4p4d_all.json": "3114baedb3f6c03ead28704d392f03996163b957d17cbe63db17bd323bbfe6a5",
+    "b200/results/audit/audit_out128_baseline.json": "38b2d2a5fb0a114cc6f08bfd02a604ea61e6cd9f978c3a40383b1696f9745376",
+    "b200/results/audit/audit_out512_baseline.json": "40df72f99b1a40841f5cfe364186e372a5a9fa716c27e7536e2fa49ec68f9aeb",
+    "b200/results/microbenchmarks/nvlink_engram_exact.json": "c475e65c4f7be04cd059503c5b74d43dec89a16cf83879b9ba201c6af38bd9b8",
+    "b200/results/microbenchmarks/sm100_v41f_qkv_lora.json": "b1901bf07120674121d3ca0020995b6bc7d556ea9c8f096b86b251cafdaf9dca",
+    "b200/results/microbenchmarks/sm100_v41f_qkv_lora_cold_l2.json": "fe813137874ec676556251e9fb45f70dbf0bd2f95db532ff96cb453b3eed25b2",
+    "b200/results/out128/A_4p4d_offline/b200_bench.json": "87279758af6d326bc15dfca4eeeb2bffe2f02de59151f195fa762b4157790042",
+    "b200/results/out128/A_4p4d_offline/plan.json": "7c8af5ca4da2d7c25f20aba4d7d838437b3f7056bff1fc56dadaba30a4c54d6d",
+    "b200/results/out128/A_4p4d_offline/runtime_4d_rank0.json": "9b3afa15065611b4fa26f55d2a14a04f8abf7865a1ac42be0f43d607ea0e4f6a",
+    "b200/results/out128/A_4p4d_offline/runtime_4p_rank0.json": "79b126a14d56a8b00564f55e2e72694f31b6abc88313d43f7893b5d0d0d45fa8",
+    "b200/results/out128/A_4p4d_online/b200_bench.json": "141cf1961d35bfde167976252a87998f320344dcbdd950f01e343c51857deeab",
+    "b200/results/out128/A_4p4d_online/plan.json": "c19d996abab82d60d24001ec9ce77596cb0805a850948f2e07f86cba9584b27d",
+    "b200/results/out128/A_4p4d_online/runtime_4d_rank0.json": "9b3afa15065611b4fa26f55d2a14a04f8abf7865a1ac42be0f43d607ea0e4f6a",
+    "b200/results/out128/A_4p4d_online/runtime_4p_rank0.json": "79b126a14d56a8b00564f55e2e72694f31b6abc88313d43f7893b5d0d0d45fa8",
+    "b200/results/out128/O_mb6144_i4_offline/b200_bench.json": "731b6512ee36839e9503b1ca81877f25144b655cefe62689c2052184d3961882",
+    "b200/results/out128/O_mb6144_i4_offline/plan.json": "d7ace5d8ba4abae27841ccfe3e24219a0c20e74396e63ede8ad4d4ee756bd223",
+    "b200/results/out128/O_mb6144_i4_offline/runtime_rank0.json": "e1d9789e0870e63bed28a93e847d5ba497434708b986bc30282e692d221f3889",
+    "b200/results/out128/O_mb6144_i4_online/b200_bench.json": "b3bcf4ff59dd371609287d05e45c21c7b462954281bfefddeb99cbe5e7d4c3bc",
+    "b200/results/out128/O_mb6144_i4_online/plan.json": "527cb3e4eaebfabc27bef8dab91ad3e8e8c4a0e10531289878b34e8d47291686",
+    "b200/results/out128/O_mb6144_i4_online/runtime_rank0.json": "79d67d07a38d534cceee00bef40dec37cb47cfd91b7aaccdd3bdd191a7935f31",
+    "b200/results/out128/O_mb8192_i4_offline/b200_bench.json": "c06a63ee839a3378f5d9a787fb5c06ad9f7f267a7ebac6b9395d1f65d4fd9eb9",
+    "b200/results/out128/O_mb8192_i4_offline/plan.json": "32ef5ee74e544380a239df729d47d6b63b9badab60a403ce3ba356c80911f2c1",
+    "b200/results/out128/O_mb8192_i4_offline/runtime_rank0.json": "2975f73950cc8f18ca7ef7d65662bbfffa45b03c86c0483bf718ff461c627b03",
+    "b200/results/out128/O_mb8192_i4_online/b200_bench.json": "c99fd43955269ec511994a3bf107e8c7e5e8742fa204eed1d4b8f34c0630a177",
+    "b200/results/out128/O_mb8192_i4_online/plan.json": "f019efdc41e18503795076faf4e3ff6d01ada88b7287dc162d87bb3019ef6306",
+    "b200/results/out128/O_mb8192_i4_online/runtime_rank0.json": "02397638c12b6b8bf1351daa344fdb69c99d1596a51a5bb1803b4dec117e542c",
+    "b200/results/out128/O_mb8192_i4_online_ext/b200_bench.json": "4b1ba2a4c0fde132da78739ecc40b1370ad788a8e3330ac7defbca8cdb8d314e",
+    "b200/results/out128/O_mb8192_i4_online_ext/plan.json": "81b369fd4409c2f25f42a48cde9b53c3e12c099466ff45c4182250b4d0683a93",
+    "b200/results/out128/O_mb8192_i4_online_ext/runtime_rank0.json": "02397638c12b6b8bf1351daa344fdb69c99d1596a51a5bb1803b4dec117e542c",
+    "b200/results/out512/A_4p4d_offline/b200_bench.json": "de7da7b08ed2c8168274a64a2f0aa7d2eb2f211ba1831c86c515be265c64afc0",
+    "b200/results/out512/A_4p4d_offline/plan.json": "6590a270883a056f5244400a91fc872c359f3492b25ce0d9516cb6c4735e844f",
+    "b200/results/out512/A_4p4d_offline/runtime_4d_rank0.json": "2c029e08cbaea5e7b294b457b1ad50742f4424849e179aa596df362c87123edf",
+    "b200/results/out512/A_4p4d_offline/runtime_4p_rank0.json": "79b126a14d56a8b00564f55e2e72694f31b6abc88313d43f7893b5d0d0d45fa8",
+    "b200/results/out512/A_4p4d_online/b200_bench.json": "94200fe98a52d7fa9323e330d766a5f735ffd233361265b59c8a90f4aba959bb",
+    "b200/results/out512/A_4p4d_online/plan.json": "529a388dd9809541c0f5d4638b7b49ee734447bd9222e371907f7d4f06ef5ff6",
+    "b200/results/out512/A_4p4d_online/runtime_4d_rank0.json": "2c029e08cbaea5e7b294b457b1ad50742f4424849e179aa596df362c87123edf",
+    "b200/results/out512/A_4p4d_online/runtime_4p_rank0.json": "79b126a14d56a8b00564f55e2e72694f31b6abc88313d43f7893b5d0d0d45fa8",
+    "b200/results/out512/A_4p4d_online_ext/b200_bench.json": "f3bad2b52b7957976b33d018284ee75c46034c79db6425c14a3c20c13a60105d",
+    "b200/results/out512/A_4p4d_online_ext/plan.json": "e402dedf57389f4999517b2a2ff9ccfe385349eccdacc49021efa087e4a64851",
+    "b200/results/out512/A_4p4d_online_ext/runtime_4d_rank0.json": "2c029e08cbaea5e7b294b457b1ad50742f4424849e179aa596df362c87123edf",
+    "b200/results/out512/A_4p4d_online_ext/runtime_4p_rank0.json": "79b126a14d56a8b00564f55e2e72694f31b6abc88313d43f7893b5d0d0d45fa8",
+    "b200/results/out512/O_mb8192_i4_offline/b200_bench.json": "f1ff1d1bb47424cf1e333e4d4b2c08ebe57bcc796ec2b438aba595e36420adfb",
+    "b200/results/out512/O_mb8192_i4_offline/plan.json": "ce106d961ccbbb3df7fdcf5f21d83a75a89e9a1f15e68a2d9f5aafad3bd0de2a",
+    "b200/results/out512/O_mb8192_i4_offline/runtime_rank0.json": "2975f73950cc8f18ca7ef7d65662bbfffa45b03c86c0483bf718ff461c627b03",
+    "b200/results/out512/O_mb8192_i4_online/b200_bench.json": "ff65a9f72fc20fed6c6e616aad446c59163aa94090af70e7297b39b06f6b22ae",
+    "b200/results/out512/O_mb8192_i4_online/plan.json": "a6e60cd790e922aea35f51368279e72fc82966129b5016fb31a07cb9a75a74db",
+    "b200/results/out512/O_mb8192_i4_online/runtime_rank0.json": "2975f73950cc8f18ca7ef7d65662bbfffa45b03c86c0483bf718ff461c627b03",
+    "b200/results/out512/O_mb8192_i8_offline/b200_bench.json": "5ad4fe498601a1bdf638b9c3b31a07b35df67e3de2072c8b02082e5938d50bd9",
+    "b200/results/out512/O_mb8192_i8_offline/plan.json": "3982c3501ec7ded7bbb874c59e92e54fa5e9c318f8f20b241cb613768f6d985d",
+    "b200/results/out512/O_mb8192_i8_offline/runtime_rank0.json": "d4d6f79b48b57f99cccc1e5779f4e52fddd24d7919d9e32f7549798bd3bd83a9",
+    "b200/results/out512/O_mb8192_i8_online/b200_bench.json": "24be53b04250375a973d38cddfeeca5bd40d3c4cbd47670e205964b5aa395347",
+    "b200/results/out512/O_mb8192_i8_online/plan.json": "3285d7ee548aff94afa5f0c7ee0b317025eb37686e2526919d2bc878270efce3",
+    "b200/results/out512/O_mb8192_i8_online/runtime_rank0.json": "d4d6f79b48b57f99cccc1e5779f4e52fddd24d7919d9e32f7549798bd3bd83a9"
+  },
+  "dt950": {
+    "online": {
+      "official_baseline": {
+        "points_checked": 20,
+        "test_sha256": "9b1ada1c3b54f248deb5f2c6e5783ca791feb8a3dea88df34e8419b0f78b7d1c",
+        "warm_sha256": "94e541fd3f9888ce71be25849bfcd2bc8d5f988a885ab155820f23bbff580227",
+        "highest_pass": 3.8,
+        "next_fail": 5.2,
+        "interpolated_qps": 5.144000000000001,
+        "goodput_at_pass": 3.639610565233286,
+        "peak_all_loads": 5.877528254391949,
+        "points": [
+          {
+            "qps": 3.8,
+            "strict": 972,
+            "wall_s": 267.0615392989712,
+            "achieved_req_s": 3.744455314026015,
+            "effective_goodput_req_s_strict": 3.639610565233286,
+            "slo_attainment_strict_streaming_pct": 97.2,
+            "short_miss": 28,
+            "long_miss": 0,
+            "tpot_miss": 0,
+            "itl_miss": 0,
+            "sharegpt_ttft_p90_ms": 1760.4336678887535,
+            "longbench_ttft_p90_ms": 1842.0581484114334,
+            "decode_p50": 197.89385229596158,
+            "tpot_p90_ms": 7.1289098285336605,
+            "p95_itl_p90_ms": 20.974023283924907,
+            "peak_before_first": 13,
+            "peak_streams": 11
+          },
+          {
+            "qps": 5.2,
+            "strict": 897,
+            "wall_s": 198.3293934270041,
+            "achieved_req_s": 5.042116968749031,
+            "effective_goodput_req_s_strict": 4.522778920967881,
+            "slo_attainment_strict_streaming_pct": 89.7,
+            "short_miss": 92,
+            "long_miss": 11,
+            "tpot_miss": 0,
+            "itl_miss": 0,
+            "sharegpt_ttft_p90_ms": 2084.159076605503,
+            "longbench_ttft_p90_ms": 2411.288063561275,
+            "decode_p50": 168.76665485349326,
+            "tpot_p90_ms": 8.607059914213568,
+            "p95_itl_p90_ms": 25.405780186410993,
+            "peak_before_first": 51,
+            "peak_streams": 38
+          },
+          {
+            "qps": 10,
+            "strict": 609,
+            "wall_s": 103.61498467402998,
+            "achieved_req_s": 9.65111371821338,
+            "effective_goodput_req_s_strict": 5.877528254391949,
+            "slo_attainment_strict_streaming_pct": 60.9,
+            "short_miss": 362,
+            "long_miss": 29,
+            "tpot_miss": 0,
+            "itl_miss": 0,
+            "sharegpt_ttft_p90_ms": 3232.3790085837263,
+            "longbench_ttft_p90_ms": 4121.705164679335,
+            "decode_p50": 122.44879275900263,
+            "tpot_p90_ms": 12.102510567981838,
+            "p95_itl_p90_ms": 32.57197303377325,
+            "peak_before_first": 66,
+            "peak_streams": 64
+          },
+          {
+            "qps": 13,
+            "strict": 367,
+            "wall_s": 80.71940488397377,
+            "achieved_req_s": 12.388594804897311,
+            "effective_goodput_req_s_strict": 4.546614293397313,
+            "slo_attainment_strict_streaming_pct": 36.7,
+            "short_miss": 522,
+            "long_miss": 91,
+            "tpot_miss": 73,
+            "itl_miss": 0,
+            "sharegpt_ttft_p90_ms": 5239.546711173186,
+            "longbench_ttft_p90_ms": 6346.269855590961,
+            "decode_p50": 93.31057291764498,
+            "tpot_p90_ms": 30.962006527404338,
+            "p95_itl_p90_ms": 45.89639642566908,
+            "peak_before_first": 83,
+            "peak_streams": 135
+          },
+          {
+            "qps": 14,
+            "strict": 263,
+            "wall_s": 80.87008406303357,
+            "achieved_req_s": 12.3655120627865,
+            "effective_goodput_req_s_strict": 3.25212967251285,
+            "slo_attainment_strict_streaming_pct": 26.3,
+            "short_miss": 565,
+            "long_miss": 130,
+            "tpot_miss": 179,
+            "itl_miss": 0,
+            "sharegpt_ttft_p90_ms": 7544.762313506245,
+            "longbench_ttft_p90_ms": 7950.604702622178,
+            "decode_p50": 75.89158631332941,
+            "tpot_p90_ms": 45.93010867009027,
+            "p95_itl_p90_ms": 46.86875794723164,
+            "peak_before_first": 149,
+            "peak_streams": 160
+          },
+          {
+            "qps": 16,
+            "strict": 353,
+            "wall_s": 68.62266198801808,
+            "achieved_req_s": 14.572445472526349,
+            "effective_goodput_req_s_strict": 5.1440732518018,
+            "slo_attainment_strict_streaming_pct": 35.3,
+            "short_miss": 470,
+            "long_miss": 71,
+            "tpot_miss": 297,
+            "itl_miss": 0,
+            "sharegpt_ttft_p90_ms": 4667.6146595507635,
+            "longbench_ttft_p90_ms": 5382.834570699164,
+            "decode_p50": 41.09587867302058,
+            "tpot_p90_ms": 60.87061913805926,
+            "p95_itl_p90_ms": 46.20174677984323,
+            "peak_before_first": 103,
+            "peak_streams": 159
+          },
+          {
+            "qps": 20,
+            "strict": 146,
+            "wall_s": 72.32822112098802,
+            "achieved_req_s": 13.825861945743645,
+            "effective_goodput_req_s_strict": 2.018575844078572,
+            "slo_attainment_strict_streaming_pct": 14.6,
+            "short_miss": 614,
+            "long_miss": 157,
+            "tpot_miss": 411,
+            "itl_miss": 45,
+            "sharegpt_ttft_p90_ms": 21295.942745422075,
+            "longbench_ttft_p90_ms": 21639.093149030876,
+            "decode_p50": 32.201491807924114,
+            "tpot_p90_ms": 109.25291229381344,
+            "p95_itl_p90_ms": 47.05959740414983,
+            "peak_before_first": 297,
+            "peak_streams": 160
+          }
+        ]
+      },
+      "disagg_4p4d": {
+        "points_checked": 20,
+        "test_sha256": "9b1ada1c3b54f248deb5f2c6e5783ca791feb8a3dea88df34e8419b0f78b7d1c",
+        "warm_sha256": "94e541fd3f9888ce71be25849bfcd2bc8d5f988a885ab155820f23bbff580227",
+        "highest_pass": 13,
+        "next_fail": 14,
+        "interpolated_qps": 13.14,
+        "goodput_at_pass": 12.218721593812143,
+        "peak_all_loads": 12.218721593812143,
+        "points": [
+          {
+            "qps": 3.8,
+            "strict": 1000,
+            "wall_s": 266.3035272579873,
+            "achieved_req_s": 3.7551136115115304,
+            "effective_goodput_req_s_strict": 3.7551136115115304,
+            "slo_attainment_strict_streaming_pct": 100,
+            "short_miss": 0,
+            "long_miss": 0,
+            "tpot_miss": 0,
+            "itl_miss": 0,
+            "sharegpt_ttft_p90_ms": 539.2603323231015,
+            "longbench_ttft_p90_ms": 792.7552332819871,
+            "decode_p50": 132.06324169564397,
+            "tpot_p90_ms": 11.649067963676996,
+            "p95_itl_p90_ms": 58.827435260755,
+            "peak_before_first": 8,
+            "peak_streams": 17
+          },
+          {
+            "qps": 5.2,
+            "strict": 1000,
+            "wall_s": 197.45494122401578,
+            "achieved_req_s": 5.064446570954555,
+            "effective_goodput_req_s_strict": 5.064446570954555,
+            "slo_attainment_strict_streaming_pct": 100,
+            "short_miss": 0,
+            "long_miss": 0,
+            "tpot_miss": 0,
+            "itl_miss": 0,
+            "sharegpt_ttft_p90_ms": 695.3517018134179,
+            "longbench_ttft_p90_ms": 920.7298201497493,
+            "decode_p50": 106.92938042711549,
+            "tpot_p90_ms": 14.494799634746062,
+            "p95_itl_p90_ms": 64.90818867692724,
+            "peak_before_first": 12,
+            "peak_streams": 19
+          },
+          {
+            "qps": 10,
+            "strict": 995,
+            "wall_s": 102.36409941501915,
+            "achieved_req_s": 9.76904994734196,
+            "effective_goodput_req_s_strict": 9.72020469760525,
+            "slo_attainment_strict_streaming_pct": 99.5,
+            "short_miss": 0,
+            "long_miss": 0,
+            "tpot_miss": 5,
+            "itl_miss": 0,
+            "sharegpt_ttft_p90_ms": 1095.263874770054,
+            "longbench_ttft_p90_ms": 1447.685653143876,
+            "decode_p50": 62.48686367650567,
+            "tpot_p90_ms": 24.87743549652977,
+            "p95_itl_p90_ms": 86.78233391343383,
+            "peak_before_first": 21,
+            "peak_streams": 41
+          },
+          {
+            "qps": 13,
+            "strict": 970,
+            "wall_s": 79.38637381599983,
+            "achieved_req_s": 12.596620199806333,
+            "effective_goodput_req_s_strict": 12.218721593812143,
+            "slo_attainment_strict_streaming_pct": 97,
+            "short_miss": 12,
+            "long_miss": 2,
+            "tpot_miss": 16,
+            "itl_miss": 0,
+            "sharegpt_ttft_p90_ms": 1651.634833348468,
+            "longbench_ttft_p90_ms": 2727.684204380978,
+            "decode_p50": 54.800112791858815,
+            "tpot_p90_ms": 27.251329418871276,
+            "p95_itl_p90_ms": 90.23904032859717,
+            "peak_before_first": 32,
+            "peak_streams": 47
+          },
+          {
+            "qps": 14,
+            "strict": 470,
+            "wall_s": 78.05460234801285,
+            "achieved_req_s": 12.811544353802713,
+            "effective_goodput_req_s_strict": 6.021425846287275,
+            "slo_attainment_strict_streaming_pct": 47,
+            "short_miss": 406,
+            "long_miss": 112,
+            "tpot_miss": 23,
+            "itl_miss": 0,
+            "sharegpt_ttft_p90_ms": 5408.981363117838,
+            "longbench_ttft_p90_ms": 5849.812357557046,
+            "decode_p50": 54.14044640952545,
+            "tpot_p90_ms": 27.426460669210957,
+            "p95_itl_p90_ms": 91.34111068560742,
+            "peak_before_first": 75,
+            "peak_streams": 47
+          },
+          {
+            "qps": 16,
+            "strict": 194,
+            "wall_s": 76.12601086503128,
+            "achieved_req_s": 13.136114563693146,
+            "effective_goodput_req_s_strict": 2.5484062253564703,
+            "slo_attainment_strict_streaming_pct": 19.4,
+            "short_miss": 609,
+            "long_miss": 192,
+            "tpot_miss": 23,
+            "itl_miss": 0,
+            "sharegpt_ttft_p90_ms": 12537.951132277138,
+            "longbench_ttft_p90_ms": 13519.198570857556,
+            "decode_p50": 52.920565095429815,
+            "tpot_p90_ms": 28.103355681303686,
+            "p95_itl_p90_ms": 91.3800662747235,
+            "peak_before_first": 187,
+            "peak_streams": 48
+          },
+          {
+            "qps": 20,
+            "strict": 92,
+            "wall_s": 76.41900878603337,
+            "achieved_req_s": 13.085749421324133,
+            "effective_goodput_req_s_strict": 1.2038889467618201,
+            "slo_attainment_strict_streaming_pct": 9.2,
+            "short_miss": 695,
+            "long_miss": 211,
+            "tpot_miss": 22,
+            "itl_miss": 0,
+            "sharegpt_ttft_p90_ms": 23234.353194604537,
+            "longbench_ttft_p90_ms": 23197.24403254737,
+            "decode_p50": 53.26228261434212,
+            "tpot_p90_ms": 28.1947709930287,
+            "p95_itl_p90_ms": 91.14085448149126,
+            "peak_before_first": 349,
+            "peak_streams": 48
+          }
+        ]
+      }
+    },
+    "offline": {
+      "official_baseline": {
+        "points_checked": 13,
+        "test_sha256": "9b1ada1c3b54f248deb5f2c6e5783ca791feb8a3dea88df34e8419b0f78b7d1c",
+        "warm_sha256": "94e541fd3f9888ce71be25849bfcd2bc8d5f988a885ab155820f23bbff580227",
+        "highest_pass": 23,
+        "next_fail": 24,
+        "best": {
+          "cap": 23,
+          "decode_ge55": 987,
+          "decode_p50": 127.9865197407158,
+          "sharegpt_ttft_p90_ms": 1850.432495196583,
+          "longbench_ttft_p90_ms": 3099.5161955303047,
+          "achieved_req_s": 9.325373471378727,
+          "input_per_npu": 4945.992747421534,
+          "output_per_npu": 149.20597554205963,
+          "wall_s": 107.23431110498495
+        },
+        "first_fail_above": {
+          "cap": 24,
+          "decode_ge55": 988,
+          "decode_p50": 123.15320466159,
+          "sharegpt_ttft_p90_ms": 2853.3101055712905,
+          "longbench_ttft_p90_ms": 3388.21137821069,
+          "achieved_req_s": 9.024337542580225,
+          "input_per_npu": 4786.329273875893,
+          "output_per_npu": 144.3894006812836,
+          "wall_s": 110.81145793601172
+        },
+        "peak_unconstrained": {
+          "cap": 40,
+          "decode_ge55": 966,
+          "decode_p50": 113.65612210315909,
+          "sharegpt_ttft_p90_ms": 3720.239810697967,
+          "longbench_ttft_p90_ms": 5714.567535708193,
+          "achieved_req_s": 10.978235235142826,
+          "input_per_npu": 5822.637776294457,
+          "output_per_npu": 175.6517637622852,
+          "wall_s": 91.0893216059776
+        }
+      },
+      "disagg_4p4d": {
+        "points_checked": 13,
+        "test_sha256": "9b1ada1c3b54f248deb5f2c6e5783ca791feb8a3dea88df34e8419b0f78b7d1c",
+        "warm_sha256": "94e541fd3f9888ce71be25849bfcd2bc8d5f988a885ab155820f23bbff580227",
+        "highest_pass": 39,
+        "next_fail": 40,
+        "best": {
+          "cap": 39,
+          "decode_ge55": 512,
+          "decode_p50": 55.45845469160342,
+          "sharegpt_ttft_p90_ms": 1177.8690494887996,
+          "longbench_ttft_p90_ms": 2260.9971273923293,
+          "achieved_req_s": 11.768808015719703,
+          "input_per_npu": 6241.941866478418,
+          "output_per_npu": 188.30092825151524,
+          "wall_s": 84.97037241701037
+        },
+        "first_fail_above": {
+          "cap": 40,
+          "decode_ge55": 491,
+          "decode_p50": 54.59082886775287,
+          "sharegpt_ttft_p90_ms": 1201.0931770899333,
+          "longbench_ttft_p90_ms": 2235.518454614794,
+          "achieved_req_s": 11.926683995038534,
+          "input_per_npu": 6325.676148124036,
+          "output_per_npu": 190.82694392061654,
+          "wall_s": 83.8456020479789
+        },
+        "peak_unconstrained": {
+          "cap": 48,
+          "decode_ge55": 462,
+          "decode_p50": 53.27969048135229,
+          "sharegpt_ttft_p90_ms": 1697.0149832079187,
+          "longbench_ttft_p90_ms": 3087.298868969083,
+          "achieved_req_s": 12.569433213314737,
+          "input_per_npu": 6666.577558857021,
+          "output_per_npu": 201.1109314130358,
+          "wall_s": 79.55808213696582
+        }
+      }
+    },
+    "ratios": {
+      "strict_at_last_pass": 3.3571508200710385,
+      "strict_peak_all": 2.078887767945951,
+      "target_at_last_pass": 3.4210526315789473,
+      "interpolated": 2.5544323483670297,
+      "interpolated_display": 2.5564202334630353,
+      "same_10_qps_goodput": 1.6537912327927788,
+      "same_10_qps_total": 1.0122199605736706,
+      "same_10_qps_decode_p50": 0.5103101653234677,
+      "offline_constrained": 1.2620200200925273,
+      "offline_unconstrained": 1.1449411443724824
+    },
+    "method": "按 label 和 qps/cap 对齐 950DT CSV 与逐档 JSON（除标签外逐字段核对）。goodput=strict/wall_s；总完成率=1000/wall_s；输入含两隔离 token；单卡输出=128000/(8×wall_s)。离线按短长 TTFT P90 和解码 P50 重筛。"
+  },
+  "microbenchmarks": {
+    "qkv_28c": {
+      "shapes": 22,
+      "speedup_range": [
+        1.1971,
+        1.3236
+      ],
+      "all_zero_mismatches": true
+    },
+    "handoff_rank0": {
+      "L2048": {
+        "kv_bytes": 1824768,
+        "producer_swa_state_bytes": 1520640,
+        "compact_boundary_bytes": 7181440,
+        "ub_p2p_total_bytes_per_rank": 13566016,
+        "ub_p2p_handoff_ms": 0.7226259913295507,
+        "shm_bounce_handoff_ms": 18.402010900899768,
+        "host_shm_total_handoff_ms": 35.1235750131309,
+        "producer_prefill_ms": 101.28508193884045,
+        "consumer_tail_140tok_ms": 31.707796035334468,
+        "monolithic_full_prefill_ms": 121.86140101402998,
+        "tokens_exact_match": true,
+        "nextn_drafts_exact_match": true
+      },
+      "L4096": {
+        "kv_bytes": 3649536,
+        "producer_swa_state_bytes": 1520640,
+        "compact_boundary_bytes": 7181440,
+        "ub_p2p_total_bytes_per_rank": 15390784,
+        "ub_p2p_handoff_ms": 0.7532170275226235,
+        "shm_bounce_handoff_ms": 22.425035946071148,
+        "host_shm_total_handoff_ms": 36.72882018145174,
+        "producer_prefill_ms": 210.5842239689082,
+        "consumer_tail_140tok_ms": 29.21014407183975,
+        "monolithic_full_prefill_ms": 249.8895259341225,
+        "tokens_exact_match": true,
+        "nextn_drafts_exact_match": true
+      },
+      "L16384": {
+        "kv_bytes": 14598144,
+        "producer_swa_state_bytes": 1520640,
+        "compact_boundary_bytes": 7181440,
+        "ub_p2p_total_bytes_per_rank": 26339392,
+        "ub_p2p_handoff_ms": 1.0012289276346564,
+        "shm_bounce_handoff_ms": 33.10182900168002,
+        "host_shm_total_handoff_ms": 56.15740909706801,
+        "producer_prefill_ms": 828.5344339674339,
+        "consumer_tail_140tok_ms": 29.88218003883958,
+        "monolithic_full_prefill_ms": 1005.9648990863934,
+        "tokens_exact_match": true,
+        "nextn_drafts_exact_match": true
+      }
+    },
+    "kv_blocks_ep4": {
+      "baseline_replicated": {
+        "ep_size": 4,
+        "ub_sharded_embed": false,
+        "torch_allocated_gib": 79.89084053039551,
+        "occupied_with_kv_gib": 84.0492172241211,
+        "num_gpu_blocks": 9414,
+        "kv_capacity_tokens_per_rank": 1204992,
+        "kv_capacity_tokens_4rank_total": 4819968,
+        "elapsed_s": 2.0125535229453817
+      },
+      "ub_sharded_embed": {
+        "ep_size": 4,
+        "ub_sharded_embed": true,
+        "torch_allocated_gib": 78.65793132781982,
+        "occupied_with_kv_gib": 87.62374877929688,
+        "num_gpu_blocks": 49426,
+        "kv_capacity_tokens_per_rank": 6326528,
+        "kv_capacity_tokens_4rank_total": 25306112,
+        "elapsed_s": 2.0077219050144777
+      },
+      "torch_hbm_saved_gib_per_card": 1.2329092025756836,
+      "kv_blocks_multiplier_x": 5.250265561929042,
+      "greedy_tokens_100pct_exact": true
+    },
+    "online_d_blocks_per_rank": 47066
+  },
+  "b200": {
+    "method": "合并同配置 online 和 online_ext。离线 JSON 的 target_qps 按并发数解释；逐档核对 strict_pass/wall_elapsed_s、总完成率和每 GPU 输出，按 dual_sla_100 取峰值。",
+    "out512/O_mb8192_i4_online": {
+      "files": [
+        "b200/results/out512/O_mb8192_i4_online/b200_bench.json"
+      ],
+      "points_checked": 5,
+      "max_tested": 68.0,
+      "best": {
+        "target_qps": 62.0,
+        "num_requests": 2500,
+        "wall_elapsed_s": 46.182923704967834,
+        "strict_pass": 2500,
+        "slo_attainment_strict_streaming_pct": 100.0,
+        "effective_goodput_req_s_strict": 54.13256241572853,
+        "output_per_gpu": 3464.483994606626,
+        "decode_p50": 90.00431364530999,
+        "dual_sla_100": false
+      },
+      "highest_pass": {
+        "target_qps": 62.0,
+        "num_requests": 2500,
+        "wall_elapsed_s": 46.182923704967834,
+        "strict_pass": 2500,
+        "slo_attainment_strict_streaming_pct": 100.0,
+        "effective_goodput_req_s_strict": 54.13256241572853,
+        "output_per_gpu": 3464.483994606626,
+        "decode_p50": 90.00431364530999,
+        "dual_sla_100": false
+      },
+      "mean_prompt": 4263.0116,
+      "test_sha256": "ff9bf672dc4d84bcd76928dda97aefe49c2f3549dfef2173da00313150e1cc6c",
+      "same_load_68": {
+        "target_qps": 68.0,
+        "num_requests": 2500,
+        "wall_elapsed_s": 45.62189698196016,
+        "strict_pass": 1400,
+        "slo_attainment_strict_streaming_pct": 56.0,
+        "effective_goodput_req_s_strict": 30.6870185725418,
+        "output_per_gpu": 3507.0878368619196,
+        "decode_p50": 82.33737662958978,
+        "dual_sla_100": false
+      }
+    },
+    "out512/A_4p4d_online": {
+      "files": [
+        "b200/results/out512/A_4p4d_online/b200_bench.json",
+        "b200/results/out512/A_4p4d_online_ext/b200_bench.json"
+      ],
+      "points_checked": 10,
+      "max_tested": 90.0,
+      "best": {
+        "target_qps": 78.0,
+        "num_requests": 2500,
+        "wall_elapsed_s": 36.614019384025596,
+        "strict_pass": 2500,
+        "slo_attainment_strict_streaming_pct": 100.0,
+        "effective_goodput_req_s_strict": 68.27985678870127,
+        "output_per_gpu": 4369.910834476881,
+        "decode_p50": 112.59059382946519,
+        "dual_sla_100": true
+      },
+      "highest_pass": {
+        "target_qps": 86.0,
+        "num_requests": 2500,
+        "wall_elapsed_s": 36.50769218604546,
+        "strict_pass": 2284,
+        "slo_attainment_strict_streaming_pct": 91.36,
+        "effective_goodput_req_s_strict": 62.56215781486801,
+        "output_per_gpu": 4382.638025559931,
+        "decode_p50": 112.83361094006844,
+        "dual_sla_100": false
+      },
+      "mean_prompt": 4263.0116,
+      "test_sha256": "ff9bf672dc4d84bcd76928dda97aefe49c2f3549dfef2173da00313150e1cc6c",
+      "same_load_68": {
+        "target_qps": 68.0,
+        "num_requests": 2500,
+        "wall_elapsed_s": 41.60352752509061,
+        "strict_pass": 2500,
+        "slo_attainment_strict_streaming_pct": 100.0,
+        "effective_goodput_req_s_strict": 60.091058348172005,
+        "output_per_gpu": 3845.8277342830083,
+        "decode_p50": 128.36919837831087,
+        "dual_sla_100": true
+      }
+    },
+    "out512/O_mb8192_i8_online": {
+      "files": [
+        "b200/results/out512/O_mb8192_i8_online/b200_bench.json"
+      ],
+      "points_checked": 6,
+      "max_tested": 68.0,
+      "best": {
+        "target_qps": 56.0,
+        "num_requests": 2500,
+        "wall_elapsed_s": 52.85564153606538,
+        "strict_pass": 2365,
+        "slo_attainment_strict_streaming_pct": 94.6,
+        "effective_goodput_req_s_strict": 44.74451413831146,
+        "output_per_gpu": 3027.1130072430587,
+        "decode_p50": 123.65229381813533,
+        "dual_sla_100": true
+      },
+      "highest_pass": {
+        "target_qps": 56.0,
+        "num_requests": 2500,
+        "wall_elapsed_s": 52.85564153606538,
+        "strict_pass": 2365,
+        "slo_attainment_strict_streaming_pct": 94.6,
+        "effective_goodput_req_s_strict": 44.74451413831146,
+        "output_per_gpu": 3027.1130072430587,
+        "decode_p50": 123.65229381813533,
+        "dual_sla_100": true
+      },
+      "mean_prompt": 4263.0116,
+      "test_sha256": "ff9bf672dc4d84bcd76928dda97aefe49c2f3549dfef2173da00313150e1cc6c"
+    },
+    "out512/O_mb8192_i4_offline": {
+      "files": [
+        "b200/results/out512/O_mb8192_i4_offline/b200_bench.json"
+      ],
+      "points_checked": 5,
+      "max_tested": 320,
+      "best": {
+        "target_qps": 320,
+        "num_requests": 2000,
+        "wall_elapsed_s": 40.492841253988445,
+        "strict_pass": 1840,
+        "slo_attainment_strict_streaming_pct": 92.0,
+        "effective_goodput_req_s_strict": 45.44013072480471,
+        "output_per_gpu": 3161.0525721603276,
+        "decode_p50": 102.18705628608372,
+        "dual_sla_100": true
+      },
+      "highest_pass": {
+        "target_qps": 320,
+        "num_requests": 2000,
+        "wall_elapsed_s": 40.492841253988445,
+        "strict_pass": 1840,
+        "slo_attainment_strict_streaming_pct": 92.0,
+        "effective_goodput_req_s_strict": 45.44013072480471,
+        "output_per_gpu": 3161.0525721603276,
+        "decode_p50": 102.18705628608372,
+        "dual_sla_100": true
+      },
+      "mean_prompt": 4241.041,
+      "test_sha256": "ff9bf672dc4d84bcd76928dda97aefe49c2f3549dfef2173da00313150e1cc6c",
+      "same_cap_320": {
+        "target_qps": 320,
+        "num_requests": 2000,
+        "wall_elapsed_s": 40.492841253988445,
+        "strict_pass": 1840,
+        "slo_attainment_strict_streaming_pct": 92.0,
+        "effective_goodput_req_s_strict": 45.44013072480471,
+        "output_per_gpu": 3161.0525721603276,
+        "decode_p50": 102.18705628608372,
+        "dual_sla_100": true
+      }
+    },
+    "out512/A_4p4d_offline": {
+      "files": [
+        "b200/results/out512/A_4p4d_offline/b200_bench.json"
+      ],
+      "points_checked": 7,
+      "max_tested": 448,
+      "best": {
+        "target_qps": 448,
+        "num_requests": 2000,
+        "wall_elapsed_s": 28.841684026061557,
+        "strict_pass": 1929,
+        "slo_attainment_strict_streaming_pct": 96.45,
+        "effective_goodput_req_s_strict": 66.88236367394295,
+        "output_per_gpu": 4438.021021391756,
+        "decode_p50": 115.86363159101992,
+        "dual_sla_100": true
+      },
+      "highest_pass": {
+        "target_qps": 448,
+        "num_requests": 2000,
+        "wall_elapsed_s": 28.841684026061557,
+        "strict_pass": 1929,
+        "slo_attainment_strict_streaming_pct": 96.45,
+        "effective_goodput_req_s_strict": 66.88236367394295,
+        "output_per_gpu": 4438.021021391756,
+        "decode_p50": 115.86363159101992,
+        "dual_sla_100": true
+      },
+      "mean_prompt": 4241.041,
+      "test_sha256": "ff9bf672dc4d84bcd76928dda97aefe49c2f3549dfef2173da00313150e1cc6c",
+      "same_cap_320": {
+        "target_qps": 320,
+        "num_requests": 2000,
+        "wall_elapsed_s": 32.24463297810871,
+        "strict_pass": 2000,
+        "slo_attainment_strict_streaming_pct": 100.0,
+        "effective_goodput_req_s_strict": 62.02582616951557,
+        "output_per_gpu": 3969.6528748489964,
+        "decode_p50": 128.81309748818092,
+        "dual_sla_100": true
+      }
+    },
+    "out512/O_mb8192_i8_offline": {
+      "files": [
+        "b200/results/out512/O_mb8192_i8_offline/b200_bench.json"
+      ],
+      "points_checked": 5,
+      "max_tested": 320,
+      "best": {
+        "target_qps": 256,
+        "num_requests": 2000,
+        "wall_elapsed_s": 43.15842685604002,
+        "strict_pass": 1898,
+        "slo_attainment_strict_streaming_pct": 94.9,
+        "effective_goodput_req_s_strict": 43.977506555811246,
+        "output_per_gpu": 2965.817091224362,
+        "decode_p50": 127.03369621820167,
+        "dual_sla_100": true
+      },
+      "highest_pass": {
+        "target_qps": 256,
+        "num_requests": 2000,
+        "wall_elapsed_s": 43.15842685604002,
+        "strict_pass": 1898,
+        "slo_attainment_strict_streaming_pct": 94.9,
+        "effective_goodput_req_s_strict": 43.977506555811246,
+        "output_per_gpu": 2965.817091224362,
+        "decode_p50": 127.03369621820167,
+        "dual_sla_100": true
+      },
+      "mean_prompt": 4241.041,
+      "test_sha256": "ff9bf672dc4d84bcd76928dda97aefe49c2f3549dfef2173da00313150e1cc6c"
+    },
+    "out128/O_mb8192_i4_online": {
+      "files": [
+        "b200/results/out128/O_mb8192_i4_online/b200_bench.json",
+        "b200/results/out128/O_mb8192_i4_online_ext/b200_bench.json"
+      ],
+      "points_checked": 10,
+      "max_tested": 86.0,
+      "best": {
+        "target_qps": 74.0,
+        "num_requests": 4000,
+        "wall_elapsed_s": 58.09749381709844,
+        "strict_pass": 3998,
+        "slo_attainment_strict_streaming_pct": 99.95,
+        "effective_goodput_req_s_strict": 68.81536082410778,
+        "output_per_gpu": 1101.5965714714603,
+        "decode_p50": 81.23250501432824,
+        "dual_sla_100": false
+      },
+      "highest_pass": {
+        "target_qps": 74.0,
+        "num_requests": 4000,
+        "wall_elapsed_s": 58.09749381709844,
+        "strict_pass": 3998,
+        "slo_attainment_strict_streaming_pct": 99.95,
+        "effective_goodput_req_s_strict": 68.81536082410778,
+        "output_per_gpu": 1101.5965714714603,
+        "decode_p50": 81.23250501432824,
+        "dual_sla_100": false
+      },
+      "mean_prompt": 4241.041,
+      "test_sha256": "ff9bf672dc4d84bcd76928dda97aefe49c2f3549dfef2173da00313150e1cc6c"
+    },
+    "out128/A_4p4d_online": {
+      "files": [
+        "b200/results/out128/A_4p4d_online/b200_bench.json"
+      ],
+      "points_checked": 7,
+      "max_tested": 90.0,
+      "best": {
+        "target_qps": 90.0,
+        "num_requests": 4000,
+        "wall_elapsed_s": 47.64474208105821,
+        "strict_pass": 4000,
+        "slo_attainment_strict_streaming_pct": 100.0,
+        "effective_goodput_req_s_strict": 83.95469941247205,
+        "output_per_gpu": 1343.2751905995528,
+        "decode_p50": 149.91901942581282,
+        "dual_sla_100": true
+      },
+      "highest_pass": {
+        "target_qps": 90.0,
+        "num_requests": 4000,
+        "wall_elapsed_s": 47.64474208105821,
+        "strict_pass": 4000,
+        "slo_attainment_strict_streaming_pct": 100.0,
+        "effective_goodput_req_s_strict": 83.95469941247205,
+        "output_per_gpu": 1343.2751905995528,
+        "decode_p50": 149.91901942581282,
+        "dual_sla_100": true
+      },
+      "mean_prompt": 4241.041,
+      "test_sha256": "ff9bf672dc4d84bcd76928dda97aefe49c2f3549dfef2173da00313150e1cc6c"
+    },
+    "out128/O_mb6144_i4_online": {
+      "files": [
+        "b200/results/out128/O_mb6144_i4_online/b200_bench.json"
+      ],
+      "points_checked": 6,
+      "max_tested": 70.0,
+      "best": {
+        "target_qps": 66.0,
+        "num_requests": 4000,
+        "wall_elapsed_s": 64.35579057096038,
+        "strict_pass": 3953,
+        "slo_attainment_strict_streaming_pct": 98.825,
+        "effective_goodput_req_s_strict": 61.42415414260694,
+        "output_per_gpu": 994.4715064828848,
+        "decode_p50": 95.87127684533688,
+        "dual_sla_100": false
+      },
+      "highest_pass": {
+        "target_qps": 70.0,
+        "num_requests": 4000,
+        "wall_elapsed_s": 62.38658117002342,
+        "strict_pass": 3773,
+        "slo_attainment_strict_streaming_pct": 94.325,
+        "effective_goodput_req_s_strict": 60.47774904858733,
+        "output_per_gpu": 1025.8616324170657,
+        "decode_p50": 92.3570226256216,
+        "dual_sla_100": false
+      },
+      "mean_prompt": 4241.041,
+      "test_sha256": "ff9bf672dc4d84bcd76928dda97aefe49c2f3549dfef2173da00313150e1cc6c"
+    },
+    "out128/O_mb8192_i4_offline": {
+      "files": [
+        "b200/results/out128/O_mb8192_i4_offline/b200_bench.json"
+      ],
+      "points_checked": 6,
+      "max_tested": 192,
+      "best": {
+        "target_qps": 64,
+        "num_requests": 3000,
+        "wall_elapsed_s": 72.85833372990601,
+        "strict_pass": 2999,
+        "slo_attainment_strict_streaming_pct": 99.96666666666667,
+        "effective_goodput_req_s_strict": 41.16207229110714,
+        "output_per_gpu": 658.8127609113512,
+        "decode_p50": 108.36718371349671,
+        "dual_sla_100": true
+      },
+      "highest_pass": {
+        "target_qps": 64,
+        "num_requests": 3000,
+        "wall_elapsed_s": 72.85833372990601,
+        "strict_pass": 2999,
+        "slo_attainment_strict_streaming_pct": 99.96666666666667,
+        "effective_goodput_req_s_strict": 41.16207229110714,
+        "output_per_gpu": 658.8127609113512,
+        "decode_p50": 108.36718371349671,
+        "dual_sla_100": true
+      },
+      "mean_prompt": 4241.041,
+      "test_sha256": "ff9bf672dc4d84bcd76928dda97aefe49c2f3549dfef2173da00313150e1cc6c"
+    },
+    "out128/A_4p4d_offline": {
+      "files": [
+        "b200/results/out128/A_4p4d_offline/b200_bench.json"
+      ],
+      "points_checked": 6,
+      "max_tested": 256,
+      "best": {
+        "target_qps": 192,
+        "num_requests": 3000,
+        "wall_elapsed_s": 35.662890812032856,
+        "strict_pass": 3000,
+        "slo_attainment_strict_streaming_pct": 100.0,
+        "effective_goodput_req_s_strict": 84.12105501519757,
+        "output_per_gpu": 1345.936880243161,
+        "decode_p50": 145.22055445755052,
+        "dual_sla_100": true
+      },
+      "highest_pass": {
+        "target_qps": 192,
+        "num_requests": 3000,
+        "wall_elapsed_s": 35.662890812032856,
+        "strict_pass": 3000,
+        "slo_attainment_strict_streaming_pct": 100.0,
+        "effective_goodput_req_s_strict": 84.12105501519757,
+        "output_per_gpu": 1345.936880243161,
+        "decode_p50": 145.22055445755052,
+        "dual_sla_100": true
+      },
+      "mean_prompt": 4241.041,
+      "test_sha256": "ff9bf672dc4d84bcd76928dda97aefe49c2f3549dfef2173da00313150e1cc6c"
+    },
+    "out128/O_mb6144_i4_offline": {
+      "files": [
+        "b200/results/out128/O_mb6144_i4_offline/b200_bench.json"
+      ],
+      "points_checked": 6,
+      "max_tested": 192,
+      "best": {
+        "target_qps": 96,
+        "num_requests": 3000,
+        "wall_elapsed_s": 55.15532862395048,
+        "strict_pass": 2986,
+        "slo_attainment_strict_streaming_pct": 99.53333333333333,
+        "effective_goodput_req_s_strict": 54.138014848185826,
+        "output_per_gpu": 870.2694952153114,
+        "decode_p50": 107.84435022897317,
+        "dual_sla_100": true
+      },
+      "highest_pass": {
+        "target_qps": 96,
+        "num_requests": 3000,
+        "wall_elapsed_s": 55.15532862395048,
+        "strict_pass": 2986,
+        "slo_attainment_strict_streaming_pct": 99.53333333333333,
+        "effective_goodput_req_s_strict": 54.138014848185826,
+        "output_per_gpu": 870.2694952153114,
+        "decode_p50": 107.84435022897317,
+        "dual_sla_100": true
+      },
+      "mean_prompt": 4241.041,
+      "test_sha256": "ff9bf672dc4d84bcd76928dda97aefe49c2f3549dfef2173da00313150e1cc6c"
+    }
+  },
+  "deliverables": {
+    "article.md": {
+      "sha256": "189edd107db4aa9f1bfdfbaf994b4dd653c0a9c65a963c176110ff50831dda77",
+      "bytes": 24604
+    },
+    "digest.md": {
+      "sha256": "0074bd5587ec8c81eb512717618aca0269813bc9576e68e62df9f0740a891b06",
+      "bytes": 11465
+    }
+  }
+}
